@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Baby.store | كل ما يحتاجه طفلك</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        baby: {
+                            50: '#FFF5F8',
+                            100: '#FCE4EC',
+                            200: '#F8BBD0',
+                            300: '#F48FB1',
+                            400: '#F06292',
+                            500: '#EC407A',
+                            600: '#D81B60',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Hide scrollbar on horizontal categories strip */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            background-color: #f6f7f9;
+            color: #1f2937;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        .toast-enter {
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: all 0.25s ease;
+        }
+        .toast-active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Mobile-First App Container (max-width 480px on desktop) -->
+    <div class="mx-auto min-h-screen w-full max-w-[480px] bg-white shadow-xl relative pb-24 flex flex-col">
+
+        <!-- 1. Sticky Top Header -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-baby-100 px-4 py-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <!-- Brand -->
+                <button type="button" onclick="scrollToTop()" class="flex items-center gap-2.5 text-right focus:outline-none">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-baby-300 to-baby-500 text-white flex items-center justify-center shadow-md shrink-0">
+                        <i class="fa-solid fa-baby text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold text-gray-900 leading-none flex items-center gap-1">
+                            Baby.store
+                            <i class="fa-solid fa-circle-check text-baby-400 text-xs"></i>
+                        </h1>
+                        <p class="text-[11px] text-gray-500 font-semibold mt-0.5">@baby_shop7ip</p>
+                    </div>
+                </button>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openDirectWhatsApp()" aria-label="تواصل واتساب" class="w-10 h-10 rounded-xl bg-green-50 text-green-600 hover:bg-green-100 flex items-center justify-center transition-colors active:scale-95">
+                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                    </button>
+                    <button type="button" onclick="openCart()" aria-label="السلة" class="relative w-10 h-10 rounded-xl bg-baby-100/70 text-baby-600 hover:bg-baby-100 flex items-center justify-center transition-colors active:scale-95">
+                        <i class="fa-solid fa-bag-shopping text-lg"></i>
+                        <span id="header-cart-badge" class="hidden absolute -top-1 -right-1 bg-baby-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Search Input -->
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                <input
+                    type="text"
+                    id="search-input"
+                    oninput="handleSearch(this.value)"
+                    placeholder="ابحث عن منتج... (حليب، بريمالاك، حفاظات)"
+                    class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-2.5 pr-10 pl-9 text-sm focus:outline-none focus:ring-2 focus:ring-baby-200 focus:border-baby-300 transition-all"
+                >
+                <button type="button" id="clear-search-btn" onclick="clearSearch()" aria-label="مسح البحث" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-circle-xmark text-sm"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 px-4 pt-4">
+
+            <!-- 2. Hero Banner & Store Info -->
+            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-baby-100 via-baby-50 to-white border border-baby-200/70 p-4 mb-4 shadow-sm">
+                <div class="absolute -left-6 -bottom-6 w-28 h-28 bg-baby-200/40 rounded-full blur-xl pointer-events-none"></div>
+                <div class="relative z-10 flex items-center justify-between gap-3">
+                    <div class="flex-1">
+                        <span class="inline-flex items-center gap-1.5 bg-white text-baby-600 text-[11px] font-bold px-3 py-1 rounded-full shadow-sm mb-2 border border-baby-200">
+                            <i class="fa-solid fa-truck-fast text-baby-500"></i>
+                            توصيل 5,000 د.ع لكل المحافظات
+                        </span>
+                        <h2 class="text-lg font-extrabold text-gray-900 leading-snug mb-1">
+                            كل ما يحتاجه طفلك <span class="text-baby-500">في مكان واحد</span>
+                        </h2>
+                        <p class="text-xs text-gray-600 font-semibold">
+                            منتجات أصلية 100% لبشرة وصحة طفلك
+                        </p>
+                    </div>
+                    <div class="w-16 h-16 shrink-0 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-baby-100 text-4xl">
+                        🍼
+                    </div>
+                </div>
+            </section>
+
+            <!-- Info Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-baby-50 border border-baby-100 rounded-2xl px-3 py-2.5 mb-5 text-[11px] font-bold text-gray-700">
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-location-dot text-baby-500"></i>
+                    <span>السيدية - شارع الصناعة - مقابل إعدادية الصناعة</span>
+                </div>
+                <div class="flex items-center gap-1 text-baby-600">
+                    <i class="fa-brands fa-instagram"></i>
+                    <span>@baby_shop7ip</span>
+                </div>
+            </div>
+
+            <!-- 3. Categories ("تصفح الأقسام") -->
+            <section id="categories-section" class="mb-5">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="text-base font-extrabold text-gray-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-layer-group text-baby-500 text-sm"></i>
+                        تصفح الأقسام
+                        <span class="text-xs font-semibold text-gray-400">(17 قسم)</span>
+                    </h3>
+                    <button type="button" onclick="toggleAllCategoriesGrid()" id="toggle-cats-btn" class="text-xs font-bold text-baby-600 bg-baby-100/70 hover:bg-baby-100 px-3 py-1.5 rounded-full transition-colors">
+                        عرض الكل <i class="fa-solid fa-chevron-down mr-1 text-[10px]"></i>
+                    </button>
+                </div>
+
+                <!-- Horizontal Scrollable Pills -->
+                <div id="categories-horizontal" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Expandable Grid View -->
+                <div id="categories-grid" class="hidden grid grid-cols-3 gap-2 mt-2 bg-baby-50 p-2.5 rounded-2xl border border-baby-100 animate-fade-in">
+                    <!-- Populated via JS -->
+                </div>
+            </section>
+
+            <!-- 4 & 5. Product Catalog -->
+            <section id="products-section" class="mb-6">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 id="products-heading" class="text-base font-extrabold text-gray-900">الأكثر طلباً</h3>
+                        <p id="products-count" class="text-xs text-gray-500 font-medium">عرض جميع المنتجات</p>
+                    </div>
+                    <button type="button" onclick="selectCategory('الكل')" id="reset-filter-btn" class="hidden text-xs font-bold text-gray-600 hover:text-baby-600 bg-gray-100 px-3 py-1.5 rounded-full">
+                        إلغاء الفلتر
+                    </button>
+                </div>
+
+                <!-- Products Grid -->
+                <div id="products-grid" class="grid grid-cols-2 gap-3">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Empty Search State -->
+                <div id="empty-state" class="hidden text-center py-10 px-4 bg-gray-50 rounded-3xl border border-dashed border-gray-200 mt-2">
+                    <div class="text-4xl mb-2">🔍</div>
+                    <h4 class="font-bold text-gray-800 mb-1">لا توجد منتجات مطابقة</h4>
+                    <p class="text-xs text-gray-500 mb-3">جرب البحث بكلمة أخرى أو تصفح كل الأقسام</p>
+                    <button type="button" onclick="resetAllFilters()" class="bg-baby-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm">
+                        عرض جميع المنتجات
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 7. Fixed Bottom Navigation Bar -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 backdrop-blur-md border-t border-gray-100 px-3 py-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+            <div class="flex items-center justify-around">
+                <button type="button" onclick="scrollToTop()" class="flex flex-col items-center gap-0.5 py-1 px-3 text-baby-500 font-bold text-[11px] rounded-xl">
+                    <i class="fa-solid fa-house text-lg"></i>
+                    <span>الرئيسية</span>
+                </button>
+                <button type="button" onclick="focusCategories()" class="flex flex-col items-center gap-0.5 py-1 px-3 text-gray-500 hover:text-baby-500 font-semibold text-[11px] rounded-xl">
+                    <i class="fa-solid fa-layer-group text-lg"></i>
+                    <span>الأقسام</span>
+                </button>
+                <button type="button" onclick="openCart()" class="relative flex flex-col items-center gap-0.5 py-1 px-5 text-white bg-gradient-to-br from-baby-400 to-baby-500 font-bold text-[11px] rounded-2xl shadow-md -mt-4 border-4 border-white active:scale-95 transition-transform">
+                    <i class="fa-solid fa-bag-shopping text-lg mt-0.5"></i>
+                    <span>السلة</span>
+                    <span id="nav-cart-badge" class="hidden absolute -top-1 -left-1 bg-gray-900 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">0</span>
+                </button>
+                <button type="button" onclick="openDirectWhatsApp()" class="flex flex-col items-center gap-0.5 py-1 px-3 text-green-600 hover:text-green-700 font-semibold text-[11px] rounded-xl">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                    <span>تواصل معنا</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none toast-enter">
+            <div class="bg-gray-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-circle-check text-green-400 text-sm"></i>
+                <span id="toast-message">تمت الإضافة للسلة</span>
+            </div>
+        </div>
+
+        <!-- 6. Shopping Cart Modal & WhatsApp Checkout -->
+        <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end justify-center">
+            <div class="bg-white w-full max-w-[480px] rounded-t-3xl max-h-[92vh] flex flex-col shadow-2xl animate-slide-up">
+
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-100">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-baby-100 text-baby-600 flex items-center justify-center">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </div>
+                        <h3 class="text-base font-extrabold text-gray-900">سلة التسوق</h3>
+                        <span id="modal-items-count" class="text-xs font-bold bg-baby-100 text-baby-600 px-2.5 py-0.5 rounded-full">0 منتج</span>
+                    </div>
+                    <button type="button" onclick="closeCart()" aria-label="إغلاق" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Scrollable Body -->
+                <div class="flex-1 overflow-y-auto px-5 py-4">
+                    <!-- Cart Items List -->
+                    <div id="cart-items-container" class="space-y-3 mb-4">
+                        <!-- Populated via JS -->
+                    </div>
+
+                    <!-- Empty Cart State -->
+                    <div id="cart-empty-state" class="hidden text-center py-8">
+                        <div class="text-5xl mb-3">🛍️</div>
+                        <h4 class="font-bold text-gray-800 mb-1">السلة فارغة حالياً</h4>
+                        <p class="text-xs text-gray-500 mb-4">أضف منتجات لطفلك من الأقسام وارجع هنا لإتمام الطلب</p>
+                        <button type="button" onclick="closeCart()" class="bg-baby-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-sm">
+                            تصفح المنتجات
+                        </button>
+                    </div>
+
+                    <!-- Checkout Form -->
+                    <div id="checkout-form-section" class="hidden border-t border-dashed border-gray-200 pt-4">
+                        <h4 class="text-sm font-extrabold text-gray-900 mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-address-card text-baby-500"></i>
+                            معلومات التوصيل
+                        </h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label for="cust-name" class="block text-xs font-bold text-gray-700 mb-1">الاسم <span class="text-red-500">*</span></label>
+                                <input type="text" id="cust-name" placeholder="مثال: أم زينب / علي محمد" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-baby-200 focus:border-baby-300">
+                            </div>
+                            <div>
+                                <label for="cust-phone" class="block text-xs font-bold text-gray-700 mb-1">رقم الهاتف <span class="text-red-500">*</span></label>
+                                <input type="tel" id="cust-phone" placeholder="07XXXXXXXXX" dir="ltr" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-baby-200 focus:border-baby-300">
+                            </div>
+                            <div>
+                                <label for="cust-address" class="block text-xs font-bold text-gray-700 mb-1">المحافظة / العنوان <span class="text-red-500">*</span></label>
+                                <input type="text" id="cust-address" placeholder="بغداد - السيدية - قرب..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-baby-200 focus:border-baby-300">
+                            </div>
+                            <div>
+                                <label for="cust-notes" class="block text-xs font-bold text-gray-700 mb-1">ملاحظات (اختياري)</label>
+                                <textarea id="cust-notes" rows="2" placeholder="أي ملاحظة حول الطلب أو وقت التوصيل..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-baby-200 focus:border-baby-300 resize-none"></textarea>
+                            </div>
+                            <p id="form-error" class="hidden text-xs font-bold text-red-600 bg-red-50 px-3 py-2 rounded-xl border border-red-100"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div id="cart-footer" class="hidden px-5 py-3.5 bg-gray-50 border-t border-gray-200/70">
+                    <div class="space-y-1.5 mb-3">
+                        <div class="flex items-center justify-between text-xs font-bold text-gray-600">
+                            <span>مجموع المنتجات:</span>
+                            <span id="cart-subtotal-price">0 د.ع</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-bold text-gray-600">
+                            <span>التوصيل لجميع المحافظات:</span>
+                            <span id="cart-delivery-fee" class="text-baby-600">5,000 د.ع</span>
+                        </div>
+                        <div class="border-t border-dashed border-gray-300 pt-2 mt-1 flex items-center justify-between">
+                            <span class="text-sm font-extrabold text-gray-900">المجموع الكلي النهائي:</span>
+                            <span id="cart-total-price" class="text-lg font-extrabold text-baby-600">0 د.ع</span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="checkoutViaWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 active:scale-[0.98] text-white font-extrabold text-sm py-3 rounded-2xl shadow-md flex items-center justify-center gap-2 transition-all mb-2">
+                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                        <span>إتمام الطلب عبر واتساب</span>
+                    </button>
+                    <button type="button" onclick="copyOrderText()" class="w-full bg-white hover:bg-baby-50 active:scale-[0.98] text-gray-700 border border-gray-200 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all">
+                        <i class="fa-regular fa-copy text-baby-500"></i>
+                        <span>نسخ نص الطلب</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Store Configuration
+        const STORE_PHONE = '9647874952676';
+        const STORE_NAME = 'Baby.store';
+        const DELIVERY_FEE = 5000;
+
+        // All 17 Categories + "الكل"
+        const CATEGORIES = [
+            { id: 'الكل', name: 'الكل', icon: '✨' },
+            { id: 'الحليب', name: 'الحليب', icon: '🥛' },
+            { id: 'الحفاظات', name: 'الحفاظات', icon: '🧷' },
+            { id: 'غسولات', name: 'غسولات', icon: '🫧' },
+            { id: 'كريمات', name: 'كريمات', icon: '🧴' },
+            { id: 'مميات', name: 'مميات', icon: '🍼' },
+            { id: 'عطور', name: 'عطور', icon: '🌸' },
+            { id: 'ألعاب', name: 'ألعاب', icon: '🧸' },
+            { id: 'الأجهزة الإلكترونية', name: 'الأجهزة الإلكترونية', icon: '🌡️' },
+            { id: 'المياه', name: 'المياه', icon: '💧' },
+            { id: 'الكلينيكس', name: 'الكلينيكس', icon: '🧻' },
+            { id: 'السيريلاك', name: 'السيريلاك', icon: '🥣' },
+            { id: 'شامبو', name: 'شامبو', icon: '🛁' },
+            { id: 'لهاية', name: 'لهاية', icon: '👶' },
+            { id: 'أكواب', name: 'أكواب', icon: '🥤' },
+            { id: 'الترمس', name: 'الترمس', icon: '🫖' },
+            { id: 'عضاضات', name: 'عضاضات', icon: '🍩' },
+            { id: 'مستلزمات أخرى', name: 'مستلزمات أخرى', icon: '🎀' }
+        ];
+
+        // Product Catalog (Primalac featured at top & under "الحليب")
+        const PRODUCTS = [
+            {
+                id: 100,
+                name: 'حليب بريمالاك بريميوم 1 (Primalac Premium 1)',
+                category: 'الحليب',
+                price: 16000,
+                spec: 'تركيبة للرضع 0-6 أشهر (HMO)',
+                emoji: '🥛',
+                bg: 'bg-sky-50',
+                customVisual: 'primalac',
+                variants: [
+                    { key: 'small', label: 'صغير (400 غم)', shortLabel: 'صغير (400 غم)', price: 16000 },
+                    { key: 'large', label: 'كبير (900 غم)', shortLabel: 'كبير (900 غم)', price: 32000 }
+                ]
+            },
+            { id: 1, name: 'حليب أبتاميل رقم 1', category: 'الحليب', price: 24000, spec: '800 غم - من الولادة', emoji: '🥛', bg: 'bg-pink-50' },
+            { id: 2, name: 'حفاظات بامبرز عناية فائقة', category: 'الحفاظات', price: 18500, spec: 'مقاس 3 - 58 قطعة', emoji: '🧷', bg: 'bg-sky-50' },
+            { id: 3, name: 'غسول جسم وشعر موستيلا', category: 'غسولات', price: 19000, spec: '500 مل - للبشرة الحساسة', emoji: '🫧', bg: 'bg-blue-50' },
+            { id: 4, name: 'كريم سيباميد للحفاظات', category: 'كريمات', price: 12000, spec: '100 مل - ضد التهيج', emoji: '🧴', bg: 'bg-amber-50' },
+            { id: 5, name: 'ممية فيليبس أفنت زجاجية', category: 'مميات', price: 14500, spec: '240 مل - ضد المغص', emoji: '🍼', bg: 'bg-rose-50' },
+            { id: 6, name: 'عطر أطفال جونسون الوردي', category: 'عطور', price: 8500, spec: '200 مل - رائحة هادئة', emoji: '🌸', bg: 'bg-pink-50' },
+            { id: 7, name: 'دبدوب ناعم للأطفال', category: 'ألعاب', price: 11000, spec: 'قطن طبي آمن للرضع', emoji: '🧸', bg: 'bg-orange-50' },
+            { id: 8, name: 'جهاز قياس حرارة رقمي عن بعد', category: 'الأجهزة الإلكترونية', price: 22000, spec: 'قراءة فورية خلال ثانية', emoji: '🌡️', bg: 'bg-emerald-50' },
+            { id: 9, name: 'مياه أطفال نقية', category: 'المياه', price: 4500, spec: 'سيت 6 عبوات - قليل الصوديوم', emoji: '💧', bg: 'bg-cyan-50' },
+            { id: 10, name: 'مناديل مبللة بيبي ويبس', category: 'الكلينيكس', price: 3500, spec: '80 منديل - خالي من الكحول', emoji: '🧻', bg: 'bg-purple-50' },
+            { id: 11, name: 'سيريلاك قمح وفواكه', category: 'السيريلاك', price: 6500, spec: '400 غم - من 6 أشهر', emoji: '🥣', bg: 'bg-yellow-50' },
+            { id: 12, name: 'شامبو لا دموع بعد اليوم', category: 'شامبو', price: 7500, spec: '300 مل - لطيف على العيون', emoji: '🛁', bg: 'bg-indigo-50' },
+            { id: 13, name: 'لهاية سيليكون طبية', category: 'لهاية', price: 5000, spec: '0-6 أشهر مع غطاء', emoji: '👶', bg: 'bg-pink-50' },
+            { id: 14, name: 'كوب تدريب مانع للتسرب', category: 'أكواب', price: 9000, spec: '200 مل - بمقابض مريحة', emoji: '🥤', bg: 'bg-teal-50' },
+            { id: 15, name: 'ترمس ماء ستانلس حراري', category: 'الترمس', price: 16000, spec: 'يحفظ الحرارة 12 ساعة', emoji: '🫖', bg: 'bg-slate-50' },
+            { id: 16, name: 'عضاضة تبريد سيليكون', category: 'عضاضات', price: 4000, spec: 'لتهدئة آلام التسنين', emoji: '🍩', bg: 'bg-lime-50' },
+            { id: 17, name: 'حقيبة مستلزمات طفل', category: 'مستلزمات أخرى', price: 29000, spec: 'واسعة ومقاومة للماء', emoji: '🎀', bg: 'bg-rose-50' }
+        ];
+
+        // App State
+        let activeCategory = 'الكل';
+        let searchQuery = '';
+        let cart = {}; // { cartKey: quantity }
+        let selectedVariants = { 100: 'small' };
+        let isGridExpanded = false;
+        let toastTimeout = null;
+
+        // Format currency in Iraqi Dinar
+        function formatPrice(num) {
+            return Number(num || 0).toLocaleString('en-US') + ' د.ع';
+        }
+
+        // Clean SVG illustration for Primalac Premium 1 tin
+        function getPrimalacSVG(isLarge) {
+            const sizeText = isLarge ? '900g' : '400g';
+            return `
+                <svg viewBox="0 0 120 140" class="h-28 w-auto drop-shadow-sm transition-transform duration-300 ${isLarge ? 'scale-105' : 'scale-95'}" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="24" y="8" width="72" height="10" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <rect x="26" y="19" width="68" height="110" rx="4" fill="#e0f2fe" stroke="#bae6fd" stroke-width="1.5"/>
+                    <rect x="25" y="18" width="70" height="4" rx="1.5" fill="#cbd5e1"/>
+                    <rect x="25" y="126" width="70" height="5" rx="2" fill="#cbd5e1"/>
+                    <ellipse cx="60" cy="60" rx="29" ry="23" fill="#ffffff"/>
+                    <text x="60" y="54" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="11.5" fill="#0369a1">Primalac</text>
+                    <text x="60" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="6.5" fill="#0284c7" letter-spacing="0.8">PREMIUM</text>
+                    <text x="60" y="74" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600" font-size="5.5" fill="#64748b">HMO • 0-6 M</text>
+                    <circle cx="80" cy="96" r="10" fill="#0284c7"/>
+                    <text x="80" y="100" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="11" fill="#ffffff">1</text>
+                    <rect x="33" y="91" width="34" height="12" rx="6" fill="#bae6fd"/>
+                    <text x="50" y="99" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="5.5" fill="#0369a1">0-6 MONTHS</text>
+                    <path d="M26 112 Q60 106 94 112 L94 126 L26 126 Z" fill="#0284c7"/>
+                    <text x="60" y="121" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="6.5" fill="#ffffff">بريمالاك • ${sizeText}</text>
+                </svg>
+            `;
+        }
+
+        // Resolve cart item metadata from cartKey
+        function resolveCartItem(cartKey) {
+            const parts = String(cartKey).split('__');
+            const id = Number(parts[0]);
+            const variantKey = parts[1] || null;
+            const p = PRODUCTS.find(item => item.id === id);
+            if (!p) return null;
+
+            if (variantKey && p.variants) {
+                const v = p.variants.find(vr => vr.key === variantKey);
+                if (v) {
+                    return {
+                        cartKey: String(cartKey),
+                        product: p,
+                        variant: v,
+                        displayName: `${p.name} - ${v.shortLabel}`,
+                        unitPrice: v.price
+                    };
+                }
+            }
+            return {
+                cartKey: String(cartKey),
+                product: p,
+                variant: null,
+                displayName: p.name,
+                unitPrice: p.price
+            };
+        }
+
+        // Render Categories
+        function renderCategories() {
+            const hContainer = document.getElementById('categories-horizontal');
+            const gContainer = document.getElementById('categories-grid');
+            if (!hContainer || !gContainer) return;
+
+            hContainer.innerHTML = CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat.id;
+                return `
+                    <button type="button" onclick="selectCategory('${cat.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all active:scale-95 ${
+                        isActive
+                            ? 'bg-baby-500 text-white border-baby-500 shadow-sm'
+                            : 'bg-white text-gray-700 border-gray-200 hover:border-baby-300'
+                    }">
+                        <span>${cat.icon}</span>
+                        <span>${cat.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            gContainer.innerHTML = CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat.id;
+                return `
+                    <button type="button" onclick="selectCategory('${cat.id}')" class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-2xl text-[11px] font-bold border transition-all active:scale-95 text-center ${
+                        isActive
+                            ? 'bg-baby-500 text-white border-baby-500 shadow-sm'
+                            : 'bg-white text-gray-700 border-gray-100 hover:border-baby-200'
+                    }">
+                        <span class="text-xl">${cat.icon}</span>
+                        <span class="leading-tight">${cat.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            activeCategory = catId;
+            renderCategories();
+            renderProducts();
+            if (isGridExpanded && catId !== 'الكل') {
+                toggleAllCategoriesGrid();
+            }
+        }
+
+        function toggleAllCategoriesGrid() {
+            isGridExpanded = !isGridExpanded;
+            const grid = document.getElementById('categories-grid');
+            const btn = document.getElementById('toggle-cats-btn');
+            if (!grid || !btn) return;
+            if (isGridExpanded) {
+                grid.classList.remove('hidden');
+                btn.innerHTML = 'إخفاء <i class="fa-solid fa-chevron-up mr-1 text-[10px]"></i>';
+            } else {
+                grid.classList.add('hidden');
+                btn.innerHTML = 'عرض الكل <i class="fa-solid fa-chevron-down mr-1 text-[10px]"></i>';
+            }
+        }
+
+        // Search
+        function handleSearch(val) {
+            searchQuery = String(val || '').trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (clearBtn) {
+                if (searchQuery) clearBtn.classList.remove('hidden');
+                else clearBtn.classList.add('hidden');
+            }
+            renderProducts();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            if (input) input.value = '';
+            handleSearch('');
+        }
+
+        function resetAllFilters() {
+            activeCategory = 'الكل';
+            clearSearch();
+            renderCategories();
+            renderProducts();
+        }
+
+        // Variant Selector
+        function selectProductVariant(productId, variantKey) {
+            selectedVariants[productId] = variantKey;
+            renderProducts();
+        }
+
+        // Render Products
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const emptyState = document.getElementById('empty-state');
+            const heading = document.getElementById('products-heading');
+            const countLabel = document.getElementById('products-count');
+            const resetBtn = document.getElementById('reset-filter-btn');
+            if (!grid || !emptyState || !heading || !countLabel || !resetBtn) return;
+
+            const filtered = PRODUCTS.filter(p => {
+                const matchCat = activeCategory === 'الكل' || p.category === activeCategory;
+                const matchSearch = !searchQuery ||
+                    p.name.toLowerCase().includes(searchQuery) ||
+                    p.category.toLowerCase().includes(searchQuery) ||
+                    p.spec.toLowerCase().includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            heading.textContent = activeCategory === 'الكل' ? 'الأكثر طلباً' : activeCategory;
+            countLabel.textContent = `${filtered.length} منتج متوفر`;
+            if (activeCategory !== 'الكل') resetBtn.classList.remove('hidden');
+            else resetBtn.classList.add('hidden');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(p => {
+                if (p.variants && p.variants.length > 0) {
+                    const activeVarKey = selectedVariants[p.id] || p.variants[0].key;
+                    const activeVar = p.variants.find(v => v.key === activeVarKey) || p.variants[0];
+                    const cartKey = `${p.id}__${activeVar.key}`;
+                    const qty = cart[cartKey] || 0;
+                    const isLarge = activeVar.key === 'large';
+
+                    return `
+                        <article class="col-span-2 bg-gradient-to-l from-white via-white to-sky-50/70 border-2 border-baby-200 rounded-3xl p-3.5 shadow-sm flex flex-col gap-3">
+                            <div class="flex items-start gap-3">
+                                <div class="relative bg-gradient-to-b from-sky-50 to-white rounded-2xl w-32 h-36 shrink-0 flex items-center justify-center border border-sky-100 p-2">
+                                    ${getPrimalacSVG(isLarge)}
+                                    <span class="absolute top-1.5 right-1.5 bg-baby-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">
+                                        الأكثر طلباً
+                                    </span>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <span class="inline-block text-[10px] font-bold text-baby-600 bg-baby-100/70 px-2 py-0.5 rounded-full mb-1">${p.category}</span>
+                                    <h4 class="font-extrabold text-gray-900 text-sm leading-snug mb-1">${p.name}</h4>
+                                    <p class="text-[11px] text-gray-600 font-medium mb-2.5">${p.spec}</p>
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                        ${p.variants.map(v => {
+                                            const isSelected = v.key === activeVar.key;
+                                            return `
+                                                <button type="button" onclick="selectProductVariant(${p.id}, '${v.key}')" class="px-2 py-1.5 rounded-xl border text-[11px] font-bold transition-all active:scale-95 text-center ${
+                                                    isSelected
+                                                        ? 'bg-baby-500 text-white border-baby-500 shadow-sm'
+                                                        : 'bg-white text-gray-700 border-gray-200 hover:border-baby-300'
+                                                }">
+                                                    <div>${v.label}</div>
+                                                    <div class="text-[10px] ${isSelected ? 'text-white' : 'text-baby-600'} font-extrabold">${formatPrice(v.price)}</div>
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-dashed border-baby-200/70">
+                                <div>
+                                    <span class="block text-[10px] text-gray-500 font-semibold">السعر (${activeVar.shortLabel}):</span>
+                                    <span class="text-base font-extrabold text-baby-600">${formatPrice(activeVar.price)}</span>
+                                </div>
+                                <div class="w-40">
+                                    ${qty === 0 ? `
+                                        <button type="button" onclick="addToCart('${cartKey}')" class="w-full bg-baby-500 hover:bg-baby-600 text-white font-bold text-xs py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                                            <i class="fa-solid fa-plus text-[10px]"></i>
+                                            <span>أضف للسلة</span>
+                                        </button>
+                                    ` : `
+                                        <div class="flex items-center justify-between bg-baby-500 text-white rounded-xl p-1">
+                                            <button type="button" onclick="updateQty('${cartKey}', 1)" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">+</button>
+                                            <span class="text-xs font-extrabold">${qty}</span>
+                                            <button type="button" onclick="updateQty('${cartKey}', -1)" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">-</button>
+                                        </div>
+                                    `}
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }
+
+                const cartKey = String(p.id);
+                const qty = cart[cartKey] || 0;
+                return `
+                    <article class="bg-white border border-gray-100 rounded-3xl p-2.5 shadow-sm flex flex-col">
+                        <div class="relative ${p.bg} rounded-2xl h-28 flex items-center justify-center mb-2 border border-black/5">
+                            <span class="text-5xl select-none">${p.emoji}</span>
+                            <span class="absolute top-2 right-2 bg-white/95 text-gray-600 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                ${p.category}
+                            </span>
+                        </div>
+                        <div class="flex-1 flex flex-col px-1">
+                            <h4 class="font-bold text-gray-900 text-xs leading-snug mb-1">${p.name}</h4>
+                            <p class="text-[11px] text-gray-500 mb-2 line-clamp-1">${p.spec}</p>
+                            <div class="mt-auto">
+                                <div class="text-baby-600 font-extrabold text-sm mb-2">${formatPrice(p.price)}</div>
+                                ${qty === 0 ? `
+                                    <button type="button" onclick="addToCart('${cartKey}')" class="w-full bg-baby-50 hover:bg-baby-500 hover:text-white text-baby-600 font-bold text-xs py-2 rounded-xl border border-baby-200 hover:border-baby-500 flex items-center justify-center gap-1 transition-all active:scale-95">
+                                        <i class="fa-solid fa-plus text-[10px]"></i>
+                                        <span>أضف للسلة</span>
+                                    </button>
+                                ` : `
+                                    <div class="flex items-center justify-between bg-baby-500 text-white rounded-xl p-1">
+                                        <button type="button" onclick="updateQty('${cartKey}', 1)" class="w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">+</button>
+                                        <span class="text-xs font-extrabold">${qty}</span>
+                                        <button type="button" onclick="updateQty('${cartKey}', -1)" class="w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">-</button>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Cart Operations
+        function addToCart(cartKey) {
+            const key = String(cartKey);
+            cart[key] = (cart[key] || 0) + 1;
+            const info = resolveCartItem(key);
+            showToast(`تمت إضافة "${info ? info.displayName : 'المنتج'}" للسلة`);
+            updateCartUI();
+            renderProducts();
+        }
+
+        function updateQty(cartKey, delta) {
+            const key = String(cartKey);
+            if (!cart[key]) return;
+            cart[key] += delta;
+            if (cart[key] <= 0) delete cart[key];
+            updateCartUI();
+            renderProducts();
+            renderCartModalItems();
+        }
+
+        function removeFromCart(cartKey) {
+            delete cart[String(cartKey)];
+            updateCartUI();
+            renderProducts();
+            renderCartModalItems();
+        }
+
+        function getCartTotals() {
+            let totalCount = 0;
+            let subtotal = 0;
+            for (const [key, qty] of Object.entries(cart)) {
+                const info = resolveCartItem(key);
+                if (info) {
+                    totalCount += qty;
+                    subtotal += info.unitPrice * qty;
+                }
+            }
+            const deliveryFee = totalCount > 0 ? DELIVERY_FEE : 0;
+            const totalPrice = subtotal + deliveryFee;
+            return { totalCount, subtotal, deliveryFee, totalPrice };
+        }
+
+        function updateCartUI() {
+            const { totalCount } = getCartTotals();
+            const headerBadge = document.getElementById('header-cart-badge');
+            const navBadge = document.getElementById('nav-cart-badge');
+            if (!headerBadge || !navBadge) return;
+
+            if (totalCount > 0) {
+                headerBadge.textContent = totalCount;
+                navBadge.textContent = totalCount;
+                headerBadge.classList.remove('hidden');
+                navBadge.classList.remove('hidden');
+            } else {
+                headerBadge.classList.add('hidden');
+                navBadge.classList.add('hidden');
+            }
+        }
+
+        // Modal Controls
+        function openCart() {
+            renderCartModalItems();
+            const modal = document.getElementById('cart-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeCart() {
+            const modal = document.getElementById('cart-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function renderCartModalItems() {
+            const container = document.getElementById('cart-items-container');
+            const emptyState = document.getElementById('cart-empty-state');
+            const formSection = document.getElementById('checkout-form-section');
+            const footer = document.getElementById('cart-footer');
+            const countBadge = document.getElementById('modal-items-count');
+            const subtotalEl = document.getElementById('cart-subtotal-price');
+            const deliveryEl = document.getElementById('cart-delivery-fee');
+            const totalEl = document.getElementById('cart-total-price');
+
+            if (!container || !emptyState || !formSection || !footer) return;
+
+            const { totalCount, subtotal, deliveryFee, totalPrice } = getCartTotals();
+            countBadge.textContent = `${totalCount} منتج`;
+            subtotalEl.textContent = formatPrice(subtotal);
+            deliveryEl.textContent = formatPrice(deliveryFee);
+            totalEl.textContent = formatPrice(totalPrice);
+
+            const keys = Object.keys(cart);
+            if (keys.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                formSection.classList.add('hidden');
+                footer.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            formSection.classList.remove('hidden');
+            footer.classList.remove('hidden');
+
+            container.innerHTML = keys.map(key => {
+                const info = resolveCartItem(key);
+                if (!info) return '';
+                const p = info.product;
+                const qty = cart[key];
+                const isLarge = info.variant && info.variant.key === 'large';
+
+                return `
+                    <div class="flex items-center gap-3 bg-gray-50 p-2.5 rounded-2xl border border-gray-100">
+                        <div class="w-14 h-14 ${p.bg} rounded-xl flex items-center justify-center text-3xl shrink-0 overflow-hidden p-1">
+                            ${p.customVisual === 'primalac' ? getPrimalacSVG(isLarge) : p.emoji}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h5 class="text-xs font-bold text-gray-900 truncate">${info.displayName}</h5>
+                            <p class="text-[11px] text-gray-500">${formatPrice(info.unitPrice)} للقطعة</p>
+                            <div class="flex items-center gap-2 mt-1.5">
+                                <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-1.5 py-0.5">
+                                    <button type="button" onclick="updateQty('${key}', 1)" class="text-baby-600 w-5 h-5 flex items-center justify-center font-bold">+</button>
+                                    <span class="text-xs font-extrabold w-4 text-center">${qty}</span>
+                                    <button type="button" onclick="updateQty('${key}', -1)" class="text-gray-500 w-5 h-5 flex items-center justify-center font-bold">-</button>
+                                </div>
+                                <span class="text-xs font-extrabold text-baby-600 mr-auto">${formatPrice(info.unitPrice * qty)}</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="removeFromCart('${key}')" aria-label="حذف" class="text-gray-400 hover:text-red-500 p-2">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Build formatted Arabic WhatsApp order message
+        function buildOrderMessage(requireValidation) {
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const notes = document.getElementById('cust-notes').value.trim();
+            const errorEl = document.getElementById('form-error');
+
+            if (requireValidation && (!name || !phone || !address)) {
+                errorEl.textContent = 'يرجى ملء الاسم ورقم الهاتف والعنوان لإتمام الطلب.';
+                errorEl.classList.remove('hidden');
+                return null;
+            }
+            errorEl.classList.add('hidden');
+
+            const { subtotal, deliveryFee, totalPrice } = getCartTotals();
+            let message = `🛍️ *طلب جديد من متجر ${STORE_NAME}*\n`;
+            message += `━━━━━━━━━━━━━━━━\n`;
+            message += `*المنتجات المطلوبة:*\n`;
+
+            let idx = 1;
+            for (const [key, qty] of Object.entries(cart)) {
+                const info = resolveCartItem(key);
+                if (info) {
+                    message += `${idx}. ${info.displayName} (العدد: ${qty}) - ${formatPrice(info.unitPrice * qty)}\n`;
+                    idx++;
+                }
+            }
+
+            message += `━━━━━━━━━━━━━━━━\n`;
+            message += `🧾 *مجموع المنتجات:* ${formatPrice(subtotal)}\n`;
+            message += `🚚 *التوصيل لجميع المحافظات:* ${formatPrice(deliveryFee)}\n`;
+            message += `💰 *المجموع الكلي النهائي:* ${formatPrice(totalPrice)}\n`;
+            message += `━━━━━━━━━━━━━━━━\n`;
+            message += `👤 *الاسم:* ${name || 'غير محدد'}\n`;
+            message += `📱 *رقم الهاتف:* ${phone || 'غير محدد'}\n`;
+            message += `📍 *العنوان:* ${address || 'غير محدد'}\n`;
+            if (notes) {
+                message += `📝 *ملاحظات:* ${notes}\n`;
+            }
+            return message;
+        }
+
+        // Open WhatsApp Checkout
+        function checkoutViaWhatsApp() {
+            const message = buildOrderMessage(true);
+            if (!message) return;
+            const url = `https://wa.me/${STORE_PHONE}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // Copy Order Text Fallback (works cleanly inside iframes)
+        function copyOrderText() {
+            const message = buildOrderMessage(false);
+            if (!message) return;
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = message;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('تم نسخ نص الطلب بنجاح!');
+            } catch (err) {
+                showToast('تعذر النسخ، يرجى استخدام زر واتساب');
+            }
+        }
+
+        // Quick Direct WhatsApp Contact
+        function openDirectWhatsApp() {
+            const msg = `مرحباً ${STORE_NAME}، أود الاستفسار عن المنتجات المتوفرة لديكم.`;
+            const url = `https://wa.me/${STORE_PHONE}?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        }
+
+        // Navigation Helpers
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function focusCategories() {
+            const sec = document.getElementById('categories-section');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (!isGridExpanded) toggleAllCategoriesGrid();
+        }
+
+        // Toast Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            toast.classList.remove('toast-enter');
+            toast.classList.add('toast-active');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('toast-active');
+                toast.classList.add('toast-enter');
+            }, 2200);
+        }
+
+        // Initialize cleanly when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderProducts();
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
