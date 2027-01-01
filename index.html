@@ -9,7 +9,7 @@
       --pink: #f48fb1;
       --pink-dark: #d81b60;
       --pink-light: #fce4ec;
-      --bg: #fff9fb;
+      --bg: #fff6f9;
       --white: #ffffff;
       --text: #37474f;
       --muted: #78909c;
@@ -20,12 +20,12 @@
     header {
       background: var(--white);
       border-bottom: 2px solid var(--pink-light);
-      padding: 14px 16px;
+      padding: 13px 16px;
       position: sticky; top: 0; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 2px 8px rgba(244,143,177,0.12);
+      box-shadow: 0 2px 10px rgba(216,27,96,0.08);
     }
-    .logo { font-size: 21px; font-weight: 800; color: var(--pink-dark); display: flex; align-items: center; gap: 8px; }
+    .logo { font-size: 21px; font-weight: 800; color: var(--pink-dark); display: flex; align-items: center; gap: 6px; }
     .ig-link {
       text-decoration: none; font-size: 13px; color: var(--pink-dark);
       background: var(--pink-light); padding: 6px 12px; border-radius: 20px; font-weight: 700;
@@ -33,24 +33,30 @@
     }
 
     .hero {
-      background: linear-gradient(135deg, #fce4ec 0%, #ffffff 70%);
+      background: linear-gradient(180deg, #ffe3ee 0%, #ffffff 100%);
       text-align: center;
-      padding: 22px 16px;
+      padding: 20px 16px;
       margin: 12px;
       border-radius: 18px;
-      border: 1px solid #f8bbd0;
-      box-shadow: 0 4px 14px rgba(216,27,96,0.06);
+      border: 1.5px solid #f8bbd0;
+      box-shadow: 0 4px 14px rgba(216,27,96,0.07);
     }
-    .bottle-icon {
-      width: 56px; height: 56px; margin: 0 auto 10px;
-      border-radius: 50%; background: var(--white);
-      border: 2px solid #f8bbd0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px;
-      box-shadow: 0 3px 10px rgba(244,143,177,0.22);
+    .hero-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 10px;
+      padding: 10px 16px;
+      border-radius: 22px;
+      background: var(--white);
+      border: 1.5px solid #f8bbd0;
+      box-shadow: 0 3px 10px rgba(244,143,177,0.2);
     }
+    .hero-baby { font-size: 32px; line-height: 1; }
+    .hero-bottle { font-size: 24px; line-height: 1; }
     .hero h1 { margin: 0 0 6px; font-size: 21px; color: var(--pink-dark); font-weight: 800; }
-    .hero p { margin: 0; font-size: 14px; color: var(--text); font-weight: 600; }
+    .hero p { margin: 0; font-size: 14px; color: var(--text); font-weight: 700; }
 
     .categories {
       display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px 12px;
@@ -58,7 +64,7 @@
     }
     .categories::-webkit-scrollbar { display: none; }
     .cat-btn {
-      flex: 0 0 auto; border: 1px solid #f8bbd0; background: var(--white);
+      flex: 0 0 auto; border: 1.5px solid #f8bbd0; background: var(--white);
       color: var(--text); padding: 8px 14px; border-radius: 20px;
       font-size: 13px; cursor: pointer; font-weight: 700;
     }
@@ -70,11 +76,11 @@
     }
     .card {
       background: var(--white); border-radius: 16px; overflow: hidden;
-      border: 1px solid #fce4ec; display: flex; flex-direction: column;
-      justify-content: space-between; box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+      border: 1.5px solid #fce4ec; display: flex; flex-direction: column;
+      justify-content: space-between; box-shadow: 0 3px 10px rgba(216,27,96,0.04);
     }
     .img-box {
-      width: 100%; aspect-ratio: 1 / 1; background: #fff0f5;
+      width: 100%; aspect-ratio: 1 / 1; background: #fff0f6;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -95,14 +101,15 @@
 
     .empty-box {
       grid-column: 1 / -1; text-align: center; background: var(--white);
-      border: 1px dashed #f48fb1; border-radius: 16px; padding: 28px 16px; color: var(--muted);
+      border: 1.5px dashed #f48fb1; border-radius: 16px; padding: 28px 16px; color: var(--muted);
+      font-weight: 600;
     }
 
     .cart-bar {
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--white);
       border-top: 2px solid var(--pink-light); padding: 12px 16px;
       display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 -4px 12px rgba(0,0,0,0.06); z-index: 20;
+      box-shadow: 0 -4px 12px rgba(216,27,96,0.08); z-index: 20;
     }
     .cart-info { font-size: 13px; line-height: 1.5; }
     .cart-info strong { color: var(--pink-dark); font-size: 15px; }
@@ -115,12 +122,15 @@
 <body>
 
 <header>
-  <div class="logo">🍼 Baby Shop</div>
+  <div class="logo">Baby Shop 🍼</div>
   <a class="ig-link" href="https://instagram.com/baby_shop7ip" target="_blank">@baby_shop7ip</a>
 </header>
 
 <section class="hero">
-  <div class="bottle-icon">🍼</div>
+  <div class="hero-stack" aria-label="طفل وممية">
+    <span class="hero-baby">👶</span>
+    <span class="hero-bottle">🍼</span>
+  </div>
   <h1>أهلاً بكم في بيبي شوب</h1>
   <p>توصيل المحافظات: 5,000 د.ع</p>
 </section>
@@ -143,13 +153,12 @@
   const categories = [
     "الكل", "الحليب", "الحفاظات", "غسولات", "كريمات", "ممات", "عطور", "العاب",
     "الاجهزة الالكترونية", "المياه", "الكلينيكس", "السيريلاك", "شامبو",
-    "لهاية", "اكواب", "الترمز", "عضاضات", "مستلزمات اخرى"
+    "لهاية", "اكواب", "الترمز", "عضاضات", "مستلزمات الاخرى"
   ];
 
   // فارغ حالياً — نضيف منتجاتك واحد واحد هنا
   const products = [
-    // مثال للتنسيق (يبقى معلق حتى تضيف منتجاتك):
-    // { id: 1, name: "اسم المنتج", cat: "ممات", price: 15000, image: "images/bottle.jpg" }
+    // مثال: { id: 1, name: "اسم المنتج", cat: "ممات", price: 15000, image: "images/1.jpg" }
   ];
 
   let activeCat = "الكل";
