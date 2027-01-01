@@ -15,7 +15,7 @@
       --muted: #78909c;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 96px; }
     header {
       background: var(--white);
       border-bottom: 2px solid var(--pink-light);
@@ -80,15 +80,47 @@
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--white);
       border-top: 2px solid var(--pink-light); padding: 12px 16px;
       display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06); z-index: 20;
     }
-    .cart-info { font-size: 13px; }
+    .cart-info { font-size: 13px; line-height: 1.5; cursor: pointer; }
     .cart-info strong { color: var(--pink-dark); font-size: 15px; }
     .wa-btn {
       background: #25d366; color: #fff; border: none; padding: 11px 18px;
       border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
     }
     .note { text-align: center; font-size: 12px; color: var(--muted); margin: 18px 12px 8px; }
+
+    .cart-modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      z-index: 50; align-items: flex-end; justify-content: center;
+    }
+    .cart-modal-bg.open { display: flex; }
+    .cart-modal {
+      width: 100%; max-width: 520px; max-height: 75vh; overflow-y: auto;
+      background: var(--white); border-radius: 20px 20px 0 0; padding: 16px;
+      border-top: 3px solid var(--pink);
+    }
+    .cart-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; border-bottom: 1px solid var(--pink-light); padding-bottom: 8px;
+    }
+    .cart-header h2 { margin: 0; font-size: 16px; color: var(--pink-dark); }
+    .close-btn {
+      border: none; background: var(--pink-light); color: var(--pink-dark);
+      width: 30px; height: 30px; border-radius: 50%; font-weight: 800; cursor: pointer;
+    }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid #fce4ec;
+    }
+    .cart-item-title { font-size: 13px; font-weight: 700; }
+    .cart-item-sub { font-size: 12px; color: var(--muted); }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 28px; height: 28px; border: 1.5px solid var(--pink); background: var(--white);
+      color: var(--pink-dark); border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .qty-num { min-width: 20px; text-align: center; font-weight: 800; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -109,14 +141,24 @@
 
 <div class="categories" id="categories"></div>
 <div class="products" id="products"></div>
-<p class="note">القسم فارغ حالياً — نضيف منتجاتك واحد واحد بصورها وأسعارها.</p>
+<p class="note">اضغط على معلومات السلة بالأسفل لتعديل الكميات (+ / -).</p>
 
 <div class="cart-bar">
-  <div class="cart-info">
-    السلة: <strong id="cartCount">0</strong> منتج<br>
+  <div class="cart-info" onclick="toggleCartModal(true)">
+    السلة: <strong id="cartCount">0</strong> منتج (تعديل)<br>
     المجموع مع التوصيل: <strong id="cartTotal">0</strong> د.ع
   </div>
   <button class="wa-btn" onclick="sendWhatsApp()">اطلب عبر واتساب</button>
+</div>
+
+<div class="cart-modal-bg" id="cartModalBg" onclick="if(event.target===this)toggleCartModal(false)">
+  <div class="cart-modal">
+    <div class="cart-header">
+      <h2>سلة المشتريات</h2>
+      <button class="close-btn" onclick="toggleCartModal(false)">✕</button>
+    </div>
+    <div id="cartItemsList"></div>
+  </div>
 </div>
 
 <script>
@@ -129,10 +171,9 @@
     "لهاية", "اكواب", "الترمز", "عضاضات", "مستلزمات الاخرى"
   ];
 
-  // فارغ حالياً — نضيف منتجاتك هنا
   const products = [
-  { id: 1, name: "حليب بريمالاك 900 غرام", cat: "الحليب", price: 32000, image: "image.jpg" }
-];
+    { id: 1, name: "حليب بريمالاك 900 غرام", cat: "الحليب", price: 32000, image: "image.jpg" }
+  ];
 
   let activeCat = "الكل";
   let cart = [];
@@ -172,17 +213,60 @@
     `).join("");
   }
 
+  function toggleCartModal(show) {
+    document.getElementById("cartModalBg").classList.toggle("open", show);
+    renderCartModal();
+  }
+
   function addToCart(id) {
     const item = products.find(p => p.id === id);
     if (!item) return;
-    cart.push(item);
+    const existing = cart.find(c => c.id === id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ id: item.id, name: item.name, price: Number(item.price), qty: 1 });
+    }
     updateCartUI();
   }
 
+  function changeQty(id, delta) {
+    const idx = cart.findIndex(c => c.id === id);
+    if (idx === -1) return;
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) {
+      cart.splice(idx, 1);
+    }
+    updateCartUI();
+    renderCartModal();
+  }
+
+  function renderCartModal() {
+    const el = document.getElementById("cartItemsList");
+    if (!cart.length) {
+      el.innerHTML = `<p style="text-align:center;color:var(--muted);padding:16px 0;">السلة فارغة.</p>`;
+      return;
+    }
+    el.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <div>
+          <div class="cart-item-title">${item.name}</div>
+          <div class="cart-item-sub">${(item.price * item.qty).toLocaleString()} د.ع</div>
+        </div>
+        <div class="qty-box">
+          <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
   function updateCartUI() {
-    const subtotal = cart.reduce((s, p) => s + Number(p.price), 0);
-    const total = cart.length ? subtotal + DELIVERY_FEE : 0;
-    document.getElementById("cartCount").textContent = cart.length;
+    const count = cart.reduce((s, c) => s + c.qty, 0);
+    const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
+    const total = count ? subtotal + DELIVERY_FEE : 0;
+    document.getElementById("cartCount").textContent = count;
     document.getElementById("cartTotal").textContent = total.toLocaleString();
   }
 
@@ -191,9 +275,11 @@
       alert("السلة فارغة، أضف منتجاً أولاً.");
       return;
     }
-    const subtotal = cart.reduce((s, p) => s + Number(p.price), 0);
+    const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
     const total = subtotal + DELIVERY_FEE;
-    const itemsText = cart.map((p, i) => `${i + 1}. ${p.name} - ${Number(p.price).toLocaleString()} د.ع`).join("\n");
+    const itemsText = cart.map((c, i) =>
+      `${i + 1}. ${c.name} × ${c.qty} = ${(c.price * c.qty).toLocaleString()} د.ع`
+    ).join("\n");
     const msg = `مرحباً Baby.shop، أريد طلب:\n${itemsText}\n\nالتوصيل: ${DELIVERY_FEE.toLocaleString()} د.ع\nالمجموع الكلي: ${total.toLocaleString()} د.ع`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
   }
