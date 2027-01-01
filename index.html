@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Baby.store | متجر مستلزمات الأطفال</title>
+  <title>Baby Shop | بيبي شوب</title>
   <style>
     :root {
       --pink: #f48fb1;
@@ -15,28 +15,43 @@
       --muted: #78909c;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 96px; }
+
     header {
       background: var(--white);
       border-bottom: 2px solid var(--pink-light);
       padding: 14px 16px;
-      position: sticky; top: 0; z-index: 10;
+      position: sticky; top: 0; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
       box-shadow: 0 2px 8px rgba(244,143,177,0.12);
     }
-    .logo { font-size: 22px; font-weight: 800; color: var(--pink-dark); }
-    .logo span { color: var(--pink); }
+    .logo { font-size: 21px; font-weight: 800; color: var(--pink-dark); display: flex; align-items: center; gap: 8px; }
     .ig-link {
       text-decoration: none; font-size: 13px; color: var(--pink-dark);
-      background: var(--pink-light); padding: 6px 12px; border-radius: 20px; font-weight: 600;
+      background: var(--pink-light); padding: 6px 12px; border-radius: 20px; font-weight: 700;
+      direction: ltr; unicode-bidi: isolate;
     }
+
     .hero {
-      background: linear-gradient(135deg, #fce4ec, #ffffff);
-      text-align: center; padding: 20px 16px; margin: 12px; border-radius: 16px;
+      background: linear-gradient(135deg, #fce4ec 0%, #ffffff 70%);
+      text-align: center;
+      padding: 22px 16px;
+      margin: 12px;
+      border-radius: 18px;
       border: 1px solid #f8bbd0;
+      box-shadow: 0 4px 14px rgba(216,27,96,0.06);
     }
-    .hero h1 { margin: 0 0 6px; font-size: 20px; color: var(--pink-dark); }
-    .hero p { margin: 0; font-size: 13px; color: var(--muted); }
+    .bottle-icon {
+      width: 56px; height: 56px; margin: 0 auto 10px;
+      border-radius: 50%; background: var(--white);
+      border: 2px solid #f8bbd0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 3px 10px rgba(244,143,177,0.22);
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 21px; color: var(--pink-dark); font-weight: 800; }
+    .hero p { margin: 0; font-size: 14px; color: var(--text); font-weight: 600; }
+
     .categories {
       display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px 12px;
       scrollbar-width: none;
@@ -45,59 +60,73 @@
     .cat-btn {
       flex: 0 0 auto; border: 1px solid #f8bbd0; background: var(--white);
       color: var(--text); padding: 8px 14px; border-radius: 20px;
-      font-size: 13px; cursor: pointer; font-weight: 600;
+      font-size: 13px; cursor: pointer; font-weight: 700;
     }
     .cat-btn.active { background: var(--pink-dark); color: var(--white); border-color: var(--pink-dark); }
+
     .products {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
       gap: 12px; padding: 0 12px;
     }
     .card {
-      background: var(--white); border-radius: 14px; padding: 12px;
+      background: var(--white); border-radius: 16px; overflow: hidden;
       border: 1px solid #fce4ec; display: flex; flex-direction: column;
-      justify-content: space-between; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      justify-content: space-between; box-shadow: 0 3px 10px rgba(0,0,0,0.03);
     }
+    .img-box {
+      width: 100%; aspect-ratio: 1 / 1; background: #fff0f5;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-placeholder { font-size: 32px; color: var(--pink); }
+
+    .card-body { padding: 11px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
     .badge {
       display: inline-block; font-size: 11px; color: var(--pink-dark);
-      background: var(--pink-light); padding: 3px 8px; border-radius: 12px; margin-bottom: 6px;
+      background: var(--pink-light); padding: 3px 8px; border-radius: 12px; margin-bottom: 6px; font-weight: 700;
     }
-    .card h3 { margin: 4px 0; font-size: 14px; line-height: 1.4; }
-    .price { color: var(--pink-dark); font-weight: 700; font-size: 15px; margin: 8px 0; }
+    .card h3 { margin: 2px 0 6px; font-size: 14px; line-height: 1.4; }
+    .price { color: var(--pink-dark); font-weight: 800; font-size: 15px; margin: 6px 0 8px; }
     .add-btn {
-      width: 100%; border: none; background: var(--pink); color: var(--white);
+      width: 100%; border: none; background: var(--pink-dark); color: var(--white);
       padding: 9px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px;
     }
-    .add-btn:active { background: var(--pink-dark); }
+    .add-btn:active { opacity: 0.85; }
+
+    .empty-box {
+      grid-column: 1 / -1; text-align: center; background: var(--white);
+      border: 1px dashed #f48fb1; border-radius: 16px; padding: 28px 16px; color: var(--muted);
+    }
+
     .cart-bar {
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--white);
       border-top: 2px solid var(--pink-light); padding: 12px 16px;
       display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06); z-index: 20;
     }
-    .cart-info { font-size: 13px; }
+    .cart-info { font-size: 13px; line-height: 1.5; }
     .cart-info strong { color: var(--pink-dark); font-size: 15px; }
     .wa-btn {
       background: #25d366; color: #fff; border: none; padding: 11px 18px;
       border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
     }
-    .note { text-align: center; font-size: 12px; color: var(--muted); margin: 18px 12px 8px; }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">Baby<span>.store</span></div>
+  <div class="logo">🍼 Baby Shop</div>
   <a class="ig-link" href="https://instagram.com/baby_shop7ip" target="_blank">@baby_shop7ip</a>
 </header>
 
-<div class="hero">
-  <h1>أهلاً بكم في متجر مستلزمات الأطفال</h1>
-  <p>السيدية - شارع الصناعة - مقابيل إعدادية الصناعة | توصيل محافظات: 5,000 د.ع</p>
-</div>
+<section class="hero">
+  <div class="bottle-icon">🍼</div>
+  <h1>أهلاً بكم في بيبي شوب</h1>
+  <p>توصيل المحافظات: 5,000 د.ع</p>
+</section>
 
 <div class="categories" id="categories"></div>
 <div class="products" id="products"></div>
-<p class="note">يمكنك تعديل الأسماء والأسعار وإضافة منتجاتك مباشرة داخل الكود.</p>
 
 <div class="cart-bar">
   <div class="cart-info">
@@ -114,18 +143,13 @@
   const categories = [
     "الكل", "الحليب", "الحفاظات", "غسولات", "كريمات", "ممات", "عطور", "العاب",
     "الاجهزة الالكترونية", "المياه", "الكلينيكس", "السيريلاك", "شامبو",
-    "لهاية", "اكواب", "الترمز", "عضاضات", "مستلزمات الاخرى"
+    "لهاية", "اكواب", "الترمز", "عضاضات", "مستلزمات اخرى"
   ];
 
+  // فارغ حالياً — نضيف منتجاتك واحد واحد هنا
   const products = [
-    { id: 1, name: "حليب بريمالاك", cat: "الحليب", price: 15000 },
-    { id: 2, name: "حفاظات أطفال", cat: "الحفاظات", price: 12000 },
-    { id: 3, name: "ممية PHILIPS AVENT", cat: "ممات", price: 18000 },
-    { id: 4, name: "لهاية Suavinex SX Pro", cat: "لهاية", price: 10000 },
-    { id: 5, name: "غسول جسم للأطفال", cat: "غسولات", price: 8000 },
-    { id: 6, name: "شامبو أطفال لطيف", cat: "شامبو", price: 7000 },
-    { id: 7, name: "كريم عناية وترطيب", cat: "كريمات", price: 9000 },
-    { id: 8, name: "كوب تدريب للأطفال", cat: "اكواب", price: 11000 }
+    // مثال للتنسيق (يبقى معلق حتى تضيف منتجاتك):
+    // { id: 1, name: "اسم المنتج", cat: "ممات", price: 15000, image: "images/bottle.jpg" }
   ];
 
   let activeCat = "الكل";
@@ -148,18 +172,28 @@
     const list = activeCat === "الكل" ? products : products.filter(p => p.cat === activeCat);
     const el = document.getElementById("products");
     if (!list.length) {
-      el.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#78909c;padding:20px;">قريباً سيتم إضافة منتجات في قسم ${activeCat}</p>`;
+      el.innerHTML = `
+        <div class="empty-box">
+          القسم فارغ حالياً — أضف أول منتج مع صورته حتى يظهر هنا.
+        </div>`;
       return;
     }
     el.innerHTML = list.map(p => `
       <div class="card">
-        <div>
-          <span class="badge">${p.cat}</span>
-          <h3>${p.name}</h3>
+        <div class="img-box">
+          ${p.image
+            ? `<img src="${p.image}" alt="${p.name}" onerror="this.parentElement.innerHTML='<span class=img-placeholder>🍼</span>'">`
+            : `<span class="img-placeholder">🍼</span>`}
         </div>
-        <div>
-          <div class="price">${p.price.toLocaleString()} د.ع</div>
-          <button class="add-btn" onclick="addToCart(${p.id})">إضافة للسلة</button>
+        <div class="card-body">
+          <div>
+            <span class="badge">${p.cat}</span>
+            <h3>${p.name}</h3>
+          </div>
+          <div>
+            <div class="price">${Number(p.price).toLocaleString()} د.ع</div>
+            <button class="add-btn" onclick="addToCart(${p.id})">إضافة للسلة</button>
+          </div>
         </div>
       </div>
     `).join("");
@@ -167,12 +201,13 @@
 
   function addToCart(id) {
     const item = products.find(p => p.id === id);
+    if (!item) return;
     cart.push(item);
     updateCartUI();
   }
 
   function updateCartUI() {
-    const subtotal = cart.reduce((s, p) => s + p.price, 0);
+    const subtotal = cart.reduce((s, p) => s + Number(p.price), 0);
     const total = cart.length ? subtotal + DELIVERY_FEE : 0;
     document.getElementById("cartCount").textContent = cart.length;
     document.getElementById("cartTotal").textContent = total.toLocaleString();
@@ -183,10 +218,10 @@
       alert("السلة فارغة، أضف منتجاً أولاً.");
       return;
     }
-    const subtotal = cart.reduce((s, p) => s + p.price, 0);
+    const subtotal = cart.reduce((s, p) => s + Number(p.price), 0);
     const total = subtotal + DELIVERY_FEE;
-    const itemsText = cart.map((p, i) => `${i + 1}. ${p.name} - ${p.price.toLocaleString()} د.ع`).join("\n");
-    const msg = `مرحباً Baby.store، أريد طلب:\n${itemsText}\n\nالتوصيل: ${DELIVERY_FEE.toLocaleString()} د.ع\nالمجموع الكلي: ${total.toLocaleString()} د.ع`;
+    const itemsText = cart.map((p, i) => `${i + 1}. ${p.name} - ${Number(p.price).toLocaleString()} د.ع`).join("\n");
+    const msg = `مرحباً Baby Shop، أريد طلب:\n${itemsText}\n\nالتوصيل: ${DELIVERY_FEE.toLocaleString()} د.ع\nالمجموع الكلي: ${total.toLocaleString()} د.ع`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
   }
 
