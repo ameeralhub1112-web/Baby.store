@@ -1,1 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baby.store | متجر مستلزمات الأطفال</title>
+  <style>
+    :root {
+      --pink: #f48fb1;
+      --pink-dark: #d81b60;
+      --pink-light: #fce4ec;
+      --bg: #fff9fb;
+      --white: #ffffff;
+      --text: #37474f;
+      --muted: #78909c;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    header {
+      background: var(--white);
+      border-bottom: 2px solid var(--pink-light);
+      padding: 14px 16px;
+      position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(244,143,177,0.12);
+    }
+    .logo { font-size: 22px; font-weight: 800; color: var(--pink-dark); }
+    .logo span { color: var(--pink); }
+    .ig-link {
+      text-decoration: none; font-size: 13px; color: var(--pink-dark);
+      background: var(--pink-light); padding: 6px 12px; border-radius: 20px; font-weight: 600;
+    }
+    .hero {
+      background: linear-gradient(135deg, #fce4ec, #ffffff);
+      text-align: center; padding: 20px 16px; margin: 12px; border-radius: 16px;
+      border: 1px solid #f8bbd0;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 20px; color: var(--pink-dark); }
+    .hero p { margin: 0; font-size: 13px; color: var(--muted); }
+    .categories {
+      display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px 12px;
+      scrollbar-width: none;
+    }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      flex: 0 0 auto; border: 1px solid #f8bbd0; background: var(--white);
+      color: var(--text); padding: 8px 14px; border-radius: 20px;
+      font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .cat-btn.active { background: var(--pink-dark); color: var(--white); border-color: var(--pink-dark); }
+    .products {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px; padding: 0 12px;
+    }
+    .card {
+      background: var(--white); border-radius: 14px; padding: 12px;
+      border: 1px solid #fce4ec; display: flex; flex-direction: column;
+      justify-content: space-between; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .badge {
+      display: inline-block; font-size: 11px; color: var(--pink-dark);
+      background: var(--pink-light); padding: 3px 8px; border-radius: 12px; margin-bottom: 6px;
+    }
+    .card h3 { margin: 4px 0; font-size: 14px; line-height: 1.4; }
+    .price { color: var(--pink-dark); font-weight: 700; font-size: 15px; margin: 8px 0; }
+    .add-btn {
+      width: 100%; border: none; background: var(--pink); color: var(--white);
+      padding: 9px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .add-btn:active { background: var(--pink-dark); }
+    .cart-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--white);
+      border-top: 2px solid var(--pink-light); padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+    }
+    .cart-info { font-size: 13px; }
+    .cart-info strong { color: var(--pink-dark); font-size: 15px; }
+    .wa-btn {
+      background: #25d366; color: #fff; border: none; padding: 11px 18px;
+      border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .note { text-align: center; font-size: 12px; color: var(--muted); margin: 18px 12px 8px; }
+  </style>
+</head>
+<body>
 
+<header>
+  <div class="logo">Baby<span>.store</span></div>
+  <a class="ig-link" href="https://instagram.com/baby_shop7ip" target="_blank">@baby_shop7ip</a>
+</header>
+
+<div class="hero">
+  <h1>أهلاً بكم في متجر مستلزمات الأطفال</h1>
+  <p>السيدية - شارع الصناعة - مقابيل إعدادية الصناعة | توصيل محافظات: 5,000 د.ع</p>
+</div>
+
+<div class="categories" id="categories"></div>
+<div class="products" id="products"></div>
+<p class="note">يمكنك تعديل الأسماء والأسعار وإضافة منتجاتك مباشرة داخل الكود.</p>
+
+<div class="cart-bar">
+  <div class="cart-info">
+    السلة: <strong id="cartCount">0</strong> منتج<br>
+    المجموع مع التوصيل: <strong id="cartTotal">0</strong> د.ع
+  </div>
+  <button class="wa-btn" onclick="sendWhatsApp()">اطلب عبر واتساب</button>
+</div>
+
+<script>
+  const DELIVERY_FEE = 5000;
+  const WHATSAPP_NUMBER = "9647874952676";
+
+  const categories = [
+    "الكل", "الحليب", "الحفاظات", "غسولات", "كريمات", "ممات", "عطور", "العاب",
+    "الاجهزة الالكترونية", "المياه", "الكلينيكس", "السيريلاك", "شامبو",
+    "لهاية", "اكواب", "الترمز", "عضاضات", "مستلزمات الاخرى"
+  ];
+
+  const products = [
+    { id: 1, name: "حليب بريمالاك", cat: "الحليب", price: 15000 },
+    { id: 2, name: "حفاظات أطفال", cat: "الحفاظات", price: 12000 },
+    { id: 3, name: "ممية PHILIPS AVENT", cat: "ممات", price: 18000 },
+    { id: 4, name: "لهاية Suavinex SX Pro", cat: "لهاية", price: 10000 },
+    { id: 5, name: "غسول جسم للأطفال", cat: "غسولات", price: 8000 },
+    { id: 6, name: "شامبو أطفال لطيف", cat: "شامبو", price: 7000 },
+    { id: 7, name: "كريم عناية وترطيب", cat: "كريمات", price: 9000 },
+    { id: 8, name: "كوب تدريب للأطفال", cat: "اكواب", price: 11000 }
+  ];
+
+  let activeCat = "الكل";
+  let cart = [];
+
+  function renderCategories() {
+    const el = document.getElementById("categories");
+    el.innerHTML = categories.map(c =>
+      `<button class="cat-btn ${c === activeCat ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>`
+    ).join("");
+  }
+
+  function selectCat(cat) {
+    activeCat = cat;
+    renderCategories();
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const list = activeCat === "الكل" ? products : products.filter(p => p.cat === activeCat);
+    const el = document.getElementById("products");
+    if (!list.length) {
+      el.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#78909c;padding:20px;">قريباً سيتم إضافة منتجات في قسم ${activeCat}</p>`;
+      return;
+    }
+    el.innerHTML = list.map(p => `
+      <div class="card">
+        <div>
+          <span class="badge">${p.cat}</span>
+          <h3>${p.name}</h3>
+        </div>
+        <div>
+          <div class="price">${p.price.toLocaleString()} د.ع</div>
+          <button class="add-btn" onclick="addToCart(${p.id})">إضافة للسلة</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function addToCart(id) {
+    const item = products.find(p => p.id === id);
+    cart.push(item);
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    const subtotal = cart.reduce((s, p) => s + p.price, 0);
+    const total = cart.length ? subtotal + DELIVERY_FEE : 0;
+    document.getElementById("cartCount").textContent = cart.length;
+    document.getElementById("cartTotal").textContent = total.toLocaleString();
+  }
+
+  function sendWhatsApp() {
+    if (!cart.length) {
+      alert("السلة فارغة، أضف منتجاً أولاً.");
+      return;
+    }
+    const subtotal = cart.reduce((s, p) => s + p.price, 0);
+    const total = subtotal + DELIVERY_FEE;
+    const itemsText = cart.map((p, i) => `${i + 1}. ${p.name} - ${p.price.toLocaleString()} د.ع`).join("\n");
+    const msg = `مرحباً Baby.store، أريد طلب:\n${itemsText}\n\nالتوصيل: ${DELIVERY_FEE.toLocaleString()} د.ع\nالمجموع الكلي: ${total.toLocaleString()} د.ع`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  renderCategories();
+  renderProducts();
+</script>
+</body>
+</html>
